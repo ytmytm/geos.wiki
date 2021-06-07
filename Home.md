@@ -1,5 +1,5 @@
 
-Proposed RAM layout
+# Proposed RAM layout
 
 ```
 Bank0
@@ -34,3 +34,25 @@ $7B000-$7BFFF - uncompressed standard icons?
 $7C000-$7DFFF - back screen
 $7E000-$7FFFF - front screen, use the top 192 unused bytes for display list
 ```
+
+# GFX routines
+
+- InvertLine sometimes highlights one card less than it should (vide 'file' and 'options' menus in DeskTop, but 'geos' and 'view' are fine)
+- RecoverMenu (part is called from dialog box restore) will always do RecoverRectangle and then the RecoverVector routine; this is how DeskTop handles menus and dialogs. For Beamracer one ImprintRectangle call had to be added to menu and dialog routines before they are drawn to make sure the background screen is updated
+- DoDlgBox/Recover should imprint/recover top/bot+8 left/right+8 rectangle to cover for dialog shadow
+- Rectangle routines should be separated to make them faster
+- DrawLine only needs DrawPoint
+- TestPoint has 3 operation modes
+- Font routines have to be understood first, probably the easiest way is to carefully reuse C128 VDC code
+- bitmap routines could use hardware repeat for unpacking bitmaps, it *might* be even useful to render whole bitmap to a buffer for bitmapclip and then copy the cropped part
+- GetScanLine needs 2*200=400 bytes for lookup tables and they must be in Kernal, it will take too much time to fetch them from BR
+
+To make it all work more memory for code is needed. Ideally $A000-$BF40 is free but at least DeskTop/GeoPaint/GeoWrite/GeoPublish need to be examined if they don't write to that space directly. In VICE: break on $a000-$bf40 store if pc < $8000
+
+Incompatible software:
+- Icon Editor
+- GeoCalc(?)
+- GeoFont
+- GeoPaint (preview)
+- GeoPublish (preview)
+- GeoWrite (scroll? preview)
